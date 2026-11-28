@@ -24,15 +24,34 @@ export function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
   const [openAt, setOpenAt] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const isValidDate = (dateStr: string): boolean => {
+    const match = dateStr.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!match) return false;
+    const [, day, month, year] = match;
+    const d = parseInt(day, 10);
+    const m = parseInt(month, 10);
+    const y = parseInt(year, 10);
+    const date = new Date(y, m - 1, d);
+    return (
+      date.getFullYear() === y &&
+      date.getMonth() === m - 1 &&
+      date.getDate() === d &&
+      date >= new Date(new Date().toDateString())
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !message || !openAt) return;
+    if (!title || !message || !openAt || !isValidDate(openAt)) return;
+
+    const [day, month, year] = openAt.split("/");
+    const isoDate = `${year}-${month}-${day}`;
 
     setIsSubmitting(true);
     const result = await onSubmit({
       title,
       message,
-      openAt,
+      openAt: isoDate,
       recipientId: "",
       recipientName: "",
     });
@@ -103,10 +122,17 @@ export function TimeCapsuleForm({ onSubmit }: TimeCapsuleFormProps) {
               Data de abertura
             </label>
             <Input
-              type="date"
+              type="text"
+              placeholder="dd/mm/aaaa"
               value={openAt}
-              onChange={(e) => setOpenAt(e.target.value)}
-              min={new Date().toISOString().split("T")[0]}
+              onChange={(e) => {
+                let value = e.target.value.replace(/\D/g, "");
+                if (value.length > 8) value = value.slice(0, 8);
+                if (value.length > 2) value = value.slice(0, 2) + "/" + value.slice(2);
+                if (value.length > 5) value = value.slice(0, 5) + "/" + value.slice(5);
+                setOpenAt(value);
+              }}
+              maxLength={10}
               required
             />
           </div>

@@ -59,11 +59,11 @@ const TimeCapsuleSchema = new Schema<ITimeCapsule>({
   },
   recipientId: {
     type: String,
-    required: true,
+    default: "",
   },
   recipientName: {
     type: String,
-    required: true,
+    default: "",
   },
 }, {
   timestamps: true,
